@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlalchemy
+pg8000
+pydantic-settings
+alembic
+pyjwt
+python-multipart
+pytest
+httpx
