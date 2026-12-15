@@ -3,20 +3,18 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.routers import movies, screenings, tickets
+from app.routers import movies, screenings, tickets, auth
+from app.exceptions import register_exception_handlers
 
-# todo (step 7): import register_exception_handlers and auth router
-
-# tables are created by alembic, not create_all
 app = FastAPI(
     title="Кинотеатр API",
     description="Фильмы, сеансы и билеты. JWT, роли, Alembic, сервисный слой.",
     version="1.0.0",
 )
 
-# todo (step 7): register exception handlers
+register_exception_handlers(app)
 
-# todo (step 7): include auth router
+app.include_router(auth.router)
 app.include_router(movies.router)
 app.include_router(screenings.router)
 app.include_router(tickets.router)
