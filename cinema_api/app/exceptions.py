@@ -29,7 +29,7 @@ class SeatTakenError(ConflictError):
     def __init__(self, seat_number: int):
         super().__init__(f"Seat {seat_number} already taken")
 
-class ScreeningsStarterError(BadRequestError):
+class ScreeningStartedError(BadRequestError):
     def __init__(self):
         super().__init__("Seans already started")
 
