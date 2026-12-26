@@ -1,5 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
+
 
 class AppError(Exception):
     status_code: int = 400
@@ -27,11 +29,11 @@ class ConflictError(AppError):
 
 class SeatTakenError(ConflictError):
     def __init__(self, seat_number: int):
-        super().__init__(f"Seat {seat_number} already taken")
+        super().__init__(f"Место {seat_number} уже занято")
 
 class ScreeningStartedError(BadRequestError):
     def __init__(self):
-        super().__init__("Seans already started")
+        super().__init__("Сеанс уже начался")
 
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
@@ -42,3 +44,11 @@ def register_exception_handlers(app: FastAPI) -> None:
             content={"detail": exc.message},
             headers=headers
         )
+
+    @app.exception_handler(DBAPIError)
+    async def bad_data_handler(request: Request, exc: DBAPIError):
+        # sqlstate 22xxx: postgres cannot store the value (e.g. a zero byte in text)
+        info = exc.orig.args[0] if exc.orig and exc.orig.args else None
+        if isinstance(info, dict) and str(info.get("C", "")).startswith("22"):
+            return JSONResponse(status_code=400, content={"detail": "Некорректные данные"})
+        raise exc

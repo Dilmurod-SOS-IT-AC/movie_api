@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: cinema_api
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create .env as in the deploy guide
+        run: |
+          cp .env.example .env
+          sed -i "s/^SECRET_KEY=.*/SECRET_KEY=$(openssl rand -hex 32)/; s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 24)/" .env
+      - run: docker compose up -d --build --wait --wait-timeout 120
+      - name: Check on real PostgreSQL
+        run: python3 tests/smoke.py http://127.0.0.1:8000
+      - name: Models match migrations
+        run: docker compose exec -T api alembic check
+      - name: Data survives a restart
+        run: |
+          docker compose down
+          docker compose up -d --wait --wait-timeout 120
+          curl -fsS http://127.0.0.1:8000/movies/ | grep -q "Smoke"
+      - name: Backup and restore commands from the guide
+        run: |
+          docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > backup.dump
+          docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' < backup.dump
+          curl -fsS http://127.0.0.1:8000/movies/ | grep -q "Smoke"
+      - if: failure()
+        run: docker compose logs

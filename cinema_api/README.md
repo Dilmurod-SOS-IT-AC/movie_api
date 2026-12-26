@@ -1,53 +1,67 @@
-# Кинотеатр API — стартовый проект
+# Кинотеатр
 
-Готово (пройдено раньше): настройки и .env, подключение к PostgreSQL, модели,
-Pydantic-схемы, роутеры фильмов, сеансов и билетов.
+Сайт и API кинотеатра: фильмы, сеансы, покупка и возврат билетов, управление для админа.
+FastAPI, SQLAlchemy, PostgreSQL, Alembic, JWT, HTML/CSS/JS без сборки.
 
-Пустые файлы с пометкой «ШАГ N / TODO» заполняем на уроке, по порядку.
+Установка на сервер с доменом и Cloudflare: [DEPLOY.md](../DEPLOY.md).
 
-## 0. Подготовка (уже знаем)
+## Запуск в Docker
 
-1. pgAdmin 4 → Servers → PostgreSQL → правый клик Databases → Create → Database…
-   Имя: `cinema_db`, Owner: `postgres` → Save.
-2. В `.env` вписать свой пароль от postgres (`DB_PASSWORD=...`).
-3. Терминал в папке проекта:
+Нужен Docker с Compose. В папке `cinema_api`:
+
+```
+cp .env.example .env
+```
+
+Заполнить в `.env` две строки, `DB_PASSWORD` и `SECRET_KEY`, затем:
+
+```
+docker compose up -d --build
+```
+
+Сайт: http://127.0.0.1:8000, документация API: http://127.0.0.1:8000/docs
+
+## Запуск без Docker
+
+1. В pgAdmin создать базу `cinema_db`.
+2. Скопировать `.env.example` в `.env`, вписать пароль от postgres и `SECRET_KEY` (не короче 32 символов).
+3. В папке `cinema_api`:
+
 ```
 python -m venv venv
 venv\Scripts\activate
-pip install -r requirements.txt
-```
-Если PowerShell не даёт активировать venv:
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
-
-## План урока
-
-| Шаг | Файл | Тема |
-| --- | --- | --- |
-| 1 | app/exceptions.py | Собственные исключения |
-| 2 | app/security.py | Хеширование паролей, JWT |
-| 3 | app/repositories/ | Репозиторий (ООП) |
-| 4 | app/services/ | Сервисный слой |
-| 5 | app/dependencies.py | Текущий пользователь, роли |
-| 6 | app/routers/auth.py | Регистрация и вход |
-| 7 | app/main.py | Подключить исключения и auth |
-| 8 | alembic/ | Миграции: создать таблицы |
-| 9 | tests/ | Тесты pytest |
-
-Сервер запустится только после шага 7 (роутеры уже ссылаются на сервисы),
-а таблицы появятся после шага 8.
-
-## Запуск после шага 8
-```
+pip install -r requirements-dev.txt
+python -m alembic upgrade head
 python -m uvicorn app.main:app --reload
 ```
-http://127.0.0.1:8000/docs
 
-## Сделать пользователя админом (pgAdmin → Query Tool)
-```sql
-UPDATE users SET role = 'admin' WHERE email = 'admin@cinema.uz';
+Если PowerShell не даёт активировать venv: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+## Сделать пользователя админом
+
+Сначала зарегистрироваться на сайте, потом:
+
+```
+docker compose exec api python -m app.make_admin admin@cinema.uz
 ```
 
-## Тесты (после шага 9)
+Без Docker: `python -m app.make_admin admin@cinema.uz`
+
+## Тесты
+
 ```
 python -m pytest -v
 ```
+
+`tests/smoke.py` проверяет запущенный Docker на настоящем PostgreSQL. Он создаёт тестовые данные,
+поэтому не запускайте его на рабочем сайте. GitHub Actions запускает обе проверки при каждом push.
+
+## Где что лежит
+
+| Папка | Что внутри |
+| --- | --- |
+| app/routers | адреса API |
+| app/services | правила: кто и что может купить, вернуть, удалить |
+| app/repositories | запросы к базе |
+| app/static | сайт |
+| alembic/versions | миграции |

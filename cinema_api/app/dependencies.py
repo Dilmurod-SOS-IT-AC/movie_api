@@ -18,12 +18,12 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     user_id = decode_access_token(token)
     user = db.get(User, user_id)
     if user is None or not user.is_active:
-        raise AuthError("User not found")
+        raise AuthError("Пользователь не найден")
     return user
 
 def require_admin(user: User = Depends(get_current_user)) -> User:
     if user.role != Role.admin.value:
-        raise PermissionDeniedError("Only admins allowed")
+        raise PermissionDeniedError("Доступно только администратору")
     return user
 
 

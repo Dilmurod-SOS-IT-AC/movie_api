@@ -28,5 +28,5 @@ def decode_access_token(token: str) -> int:
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm])
         return int(payload['sub'])
-    except (jwt.PyJWKError, KeyError, ValueError):
-        raise AuthError("token error")
+    except (jwt.PyJWTError, KeyError, ValueError):
+        raise AuthError("Неверный или просроченный токен")

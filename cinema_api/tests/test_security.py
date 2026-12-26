@@ -10,3 +10,18 @@ def test_password_is_not_stored_as_plain_text():
 
 def test_same_pass_diff_hashes():
     assert hash_password("password123") != hash_password("password123")
+
+
+def test_verify_password():
+    hashed = hash_password("password123")
+    assert verify_password("password123", hashed)
+    assert not verify_password("password124", hashed)
+
+
+def test_token_round_trip():
+    assert decode_access_token(create_access_token(42)) == 42
+
+
+def test_broken_token():
+    with pytest.raises(AuthError):
+        decode_access_token("junk")

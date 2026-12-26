@@ -33,7 +33,6 @@ class Movie(Base):
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(String(1000), default="")
     duration_minutes: Mapped[int]
-    # added in migration 0002, server_default fills existing rows
     age_rating: Mapped[str] = mapped_column(String(5), server_default="0+")
 
     screenings: Mapped[list["Screening"]] = relationship(back_populates="movie")
@@ -50,7 +49,7 @@ class Screening(Base):
     price: Mapped[int]          # price in uzs
     total_seats: Mapped[int]
 
-    movie: Mapped["Movie"] = relationship(back_populates="screenings")
+    movie: Mapped["Movie"] = relationship(back_populates="screenings", lazy="joined")
     tickets: Mapped[list["Ticket"]] = relationship(
         back_populates="screening", cascade="all, delete-orphan"
     )
@@ -69,4 +68,5 @@ class Ticket(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     user: Mapped["User"] = relationship(back_populates="tickets")
-    screening: Mapped["Screening"] = relationship(back_populates="tickets")
+    # joined: lists load in one query, not one per row
+    screening: Mapped["Screening"] = relationship(back_populates="tickets", lazy="joined")

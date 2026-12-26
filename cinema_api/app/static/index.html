@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кинотеатр</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="#schedule">Кинотеатр</a>
+    <nav>
+      <a href="#schedule">Афиша</a>
+      <a href="#tickets" data-show="user">Мои билеты</a>
+      <a href="#admin" data-show="admin">Управление</a>
+    </nav>
+    <div class="account">
+      <span id="user-name" data-show="user"></span>
+      <button id="logout" class="ghost" data-show="user">Выйти</button>
+      <button id="open-login" data-show="guest">Войти</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-schedule">
+      <div class="title-row">
+        <h1>Афиша</h1>
+        <label>Дата <input type="date" id="filter-date"></label>
+      </div>
+      <div id="movies"></div>
+    </section>
+
+    <section id="view-tickets" hidden>
+      <h1>Мои билеты</h1>
+      <div id="my-tickets"></div>
+    </section>
+
+    <section id="view-admin" hidden>
+      <h1>Управление</h1>
+      <div class="columns">
+        <form id="movie-form" class="panel">
+          <h2>Новый фильм</h2>
+          <label>Название <input name="title" required maxlength="200"></label>
+          <label>Описание <textarea name="description" rows="3" maxlength="1000"></textarea></label>
+          <label>Длительность, мин <input name="duration_minutes" type="number" min="1" max="600" required></label>
+          <label>Возраст
+            <select name="age_rating"><option>0+</option><option>6+</option><option>12+</option><option>16+</option><option>18+</option></select>
+          </label>
+          <button>Добавить фильм</button>
+        </form>
+        <form id="screening-form" class="panel">
+          <h2>Новый сеанс</h2>
+          <label>Фильм <select name="movie_id" required></select></label>
+          <label>Зал <input name="hall" required maxlength="50"></label>
+          <label>Начало <input name="start_time" type="datetime-local" required></label>
+          <label>Цена, сум <input name="price" type="number" min="1" required></label>
+          <label>Мест в зале <input name="total_seats" type="number" min="1" max="500" required></label>
+          <button>Добавить сеанс</button>
+        </form>
+      </div>
+      <h2>Фильмы</h2>
+      <div id="admin-movies"></div>
+      <h2>Сеансы</h2>
+      <div id="admin-screenings"></div>
+    </section>
+  </main>
+
+  <dialog id="auth-dialog">
+    <form id="auth-form">
+      <h2 id="auth-title">Вход</h2>
+      <label>Почта <input name="email" type="email" autocomplete="username" required maxlength="255"></label>
+      <label id="name-field" hidden>Имя <input name="full_name" autocomplete="name" minlength="2" maxlength="100" disabled required></label>
+      <label>Пароль <input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="100" required></label>
+      <p class="error" id="auth-error" role="alert"></p>
+      <button id="auth-submit">Войти</button>
+      <button type="button" class="link" id="auth-switch">Нет аккаунта? Зарегистрироваться</button>
+      <button type="button" class="link" data-close>Закрыть</button>
+    </form>
+  </dialog>
+
+  <dialog id="seats-dialog">
+    <h2 id="seats-title"></h2>
+    <p id="seats-info" class="muted"></p>
+    <div class="screen">экран</div>
+    <div id="seats"></div>
+    <p class="error" id="seats-error" role="alert"></p>
+    <div class="actions">
+      <button id="buy" disabled>Выберите место</button>
+      <button class="ghost" data-close>Закрыть</button>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

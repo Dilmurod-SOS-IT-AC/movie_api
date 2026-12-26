@@ -1,5 +1,6 @@
 from datetime import date
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.exceptions import ConflictError, NotFoundError
@@ -31,7 +32,11 @@ class MovieService:
         movie = self.get(movie_id)
         if self.movies.has_screenings(movie_id):
             raise ConflictError("Нельзя удалить: у фильма есть сеансы")
-        self.movies.delete(movie)
+        try:
+            self.movies.delete(movie)
+        except IntegrityError:
+            # a screening was added between the check and the delete
+            raise ConflictError("Нельзя удалить: у фильма есть сеансы")
 
 
 class ScreeningService:

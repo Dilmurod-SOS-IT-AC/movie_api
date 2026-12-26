@@ -1,4 +1,4 @@
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time
 
 from sqlalchemy import select
 
@@ -29,9 +29,8 @@ class ScreeningRepository(BaseRepository[Screening]):
         if movie_id:
             stmt = stmt.where(Screening.movie_id == movie_id)
         if on_date:
-            day_start = datetime.combine(on_date, time.min)
-            stmt = stmt.where(Screening.start_time >= day_start,
-                              Screening.start_time < day_start + timedelta(days=1))
+            stmt = stmt.where(Screening.start_time >= datetime.combine(on_date, time.min),
+                              Screening.start_time <= datetime.combine(on_date, time.max))
         return list(self.db.scalars(stmt))
 
     def taken_seats(self, screening_id: int) -> set[int]:

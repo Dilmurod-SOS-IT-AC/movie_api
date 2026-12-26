@@ -1,10 +1,16 @@
+from pathlib import Path
+
 from fastapi import Depends, FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.routers import movies, screenings, tickets, auth
 from app.exceptions import register_exception_handlers
+
+STATIC_DIR = Path(__file__).parent / "static"
 
 app = FastAPI(
     title="Кинотеатр API",
@@ -19,10 +25,12 @@ app.include_router(movies.router)
 app.include_router(screenings.router)
 app.include_router(tickets.router)
 
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-@app.get("/", tags=["Служебное"], summary="Проверка сервера")
-def root():
-    return {"message": "Кинотеатр API работает. Документация: /docs"}
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health", tags=["Служебное"], summary="Проверка подключения к БД")

@@ -1,7 +1,7 @@
-from datetime import datetime
-
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.clock import now_local
 from app.exceptions import (BadRequestError, NotFoundError, PermissionDeniedError,
                             ScreeningStartedError, SeatTakenError)
 from app.models import Role, Ticket, User
@@ -21,7 +21,7 @@ class TicketService:
     def buy(self, user: User, data: TicketCreate) -> Ticket:
         screening = self.screening_service.get(data.screening_id)
 
-        if screening.start_time <= datetime.now():
+        if screening.start_time <= now_local():
             raise ScreeningStartedError()
         if data.seat_number > screening.total_seats:
             raise BadRequestError(f"В зале только {screening.total_seats} мест")
@@ -34,7 +34,11 @@ class TicketService:
             seat_number=data.seat_number,
             price=screening.price,
         )
-        return self.tickets.add(ticket)
+        try:
+            return self.tickets.add(ticket)
+        except IntegrityError:
+            # two buyers at the same moment: the unique constraint lets only one through
+            raise SeatTakenError(data.seat_number)
 
     def my_tickets(self, user: User) -> list[Ticket]:
         return self.tickets.list_by_user(user.id)
@@ -49,6 +53,6 @@ class TicketService:
             raise NotFoundError(f"Билет id={ticket_id} не найден")
         if ticket.user_id != user.id and user.role != Role.admin.value:
             raise PermissionDeniedError("Это не ваш билет")
-        if ticket.screening.start_time <= datetime.now():
+        if ticket.screening.start_time <= now_local():
             raise ScreeningStartedError()
         self.tickets.delete(ticket)
