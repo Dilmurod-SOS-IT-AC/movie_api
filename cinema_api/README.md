@@ -3,8 +3,6 @@
 Сайт и API кинотеатра: фильмы, сеансы, покупка и возврат билетов, управление для админа.
 FastAPI, SQLAlchemy, PostgreSQL, Alembic, JWT, HTML/CSS/JS без сборки.
 
-Установка на сервер с доменом и Cloudflare: [DEPLOY.md](../DEPLOY.md).
-
 ## Запуск в Docker
 
 Нужен Docker с Compose. В папке `cinema_api`:
